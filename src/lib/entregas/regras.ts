@@ -119,7 +119,7 @@ export function podeSubmeter(
   entrega: Pick<Entrega, "status"> | null,
   agora: number = Date.now(),
 ): PermissaoEnvio {
-  if (entrega?.status === "CONCLUIDA") {
+  if (entrega?.status === "CONCLUIDA" && (marco as { id?: string }).id !== "entrega-final") {
     return {
       ok: false,
       status: 409,
