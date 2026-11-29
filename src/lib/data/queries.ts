@@ -312,7 +312,7 @@ export async function getEtapaDoTcc(sessao: AuthenticatedSession, tccId: string,
 // ---------- Banca avaliadora ----------
 
 /** Marco cuja última versão é a "versão final" enviada à banca (ver scripts/seed.ts). */
-export const MARCO_ENTREGA_FINAL = "entrega-final";
+export const MARCO_ENTREGA_FINAL = "banca-versao-final";
 
 export interface VersaoFinal {
   /** id em `versoes_arquivo`: é o que /api/documentos/[documentId] espera. */

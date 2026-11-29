@@ -133,7 +133,7 @@ export function SalaBancaView({ sala, papelUsuario, voltarHref }: SalaBancaViewP
     setEnviandoFinal(true);
     setErroEnvio(null);
     try {
-      await enviarArquivoTcc(tcc.id, "entrega-final", arquivoUpload);
+      await enviarArquivoTcc(tcc.id, "banca-versao-final", arquivoUpload);
       setEnvioSucesso(true);
       setArquivoUpload(null);
       router.refresh();
