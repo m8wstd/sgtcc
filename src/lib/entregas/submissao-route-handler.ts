@@ -87,8 +87,19 @@ async function getMarcoEEntregaFirestore(tccId: string, marcoId: string) {
     db.collection("entregas").where("tcc_id", "==", tccId).where("marco_id", "==", marcoId).limit(1).get(),
   ]);
   const doc = entregaSnap.docs[0];
+  const marcoFallbackBanca: MarcoCronograma | null =
+    !marcoSnap.exists && marcoId === "banca-versao-final"
+      ? ({
+          id: "banca-versao-final",
+          titulo: "Versão Final para Banca Avaliadora",
+          dataLimite: new Date(Date.now() + 365 * 86400000).toISOString(),
+          bloqueioEstrito: false,
+          tipo: "ENTREGA_FINAL",
+        } as MarcoCronograma)
+      : null;
+
   return {
-    marco: marcoSnap.exists ? ({ id: marcoSnap.id, ...marcoSnap.data() } as MarcoCronograma) : null,
+    marco: marcoSnap.exists ? ({ id: marcoSnap.id, ...marcoSnap.data() } as MarcoCronograma) : marcoFallbackBanca,
     entrega: doc ? ({ id: doc.id, ...doc.data() } as Entrega) : null,
   };
 }
@@ -220,7 +231,7 @@ async function salvarSupabase(
       });
     }
 
-    if (marco.id === "entrega-final") {
+    if (marco.id === "banca-versao-final" || marco.id === "entrega-final") {
       batch.update(db.collection("tccs").doc(tccId), { statusGeral: "AGUARDANDO_BANCA" });
     }
 
@@ -370,7 +381,7 @@ export function createSubmissaoPostHandler(
             }
 
             // Se for entrega final, notifica também os avaliadores vinculados à banca
-            if (adminDb && (marco.id === "entrega-final" || marco.tipo === "ENTREGA_FINAL")) {
+            if (adminDb && (marco.id === "banca-versao-final" || marco.id === "entrega-final" || marco.tipo === "ENTREGA_FINAL")) {
               const bancasSnap = await adminDb.collection("bancas_avaliacao").where("tcc_id", "==", tccId).get();
               const avaliadoresUids: string[] = [];
               for (const bDoc of bancasSnap.docs) {
