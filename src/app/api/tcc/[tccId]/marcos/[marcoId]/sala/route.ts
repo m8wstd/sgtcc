@@ -43,7 +43,6 @@ export async function GET(
         materiais: salaData?.materiais ?? [],
         instrucoesCustomizadas: salaData?.instrucoesCustomizadas ?? null,
         dataEntregaCustomizada: salaData?.dataEntregaCustomizada ?? null,
-        statusCustomizado: salaData?.statusCustomizado ?? null,
       },
     });
   } catch (error) {
@@ -223,7 +222,7 @@ export async function POST(
       }
 
       // 3. Salva também no status da sala
-      const salaUpdates: Record<string, unknown> = { statusCustomizado: novoStatus };
+      const salaUpdates: Record<string, unknown> = { atualizadaEm: agora };
       if (parecerTexto) {
         salaUpdates.parecerMaisRecente = parecerTexto;
       }
