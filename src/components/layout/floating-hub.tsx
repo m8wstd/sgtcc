@@ -44,23 +44,11 @@ export function FloatingHub({ perfil }: FloatingHubProps) {
           ? ShieldCheck
           : Home,
       ativo:
-        (pathname === inicioHref ||
-          pathname === "/dashboard" ||
-          (pathname.startsWith(`${inicioHref}`) && !pathname.includes("/coordenacao")) ||
-          (pathname.startsWith("/dashboard/tcc/") && perfil !== "ADMIN" && !emRotaBanca)) &&
-        pathname !== "/dashboard/aluno/entregas" &&
-        !(perfil !== PerfilEnum.AVALIADOR && emRotaBanca),
+        pathname === inicioHref ||
+        pathname === "/dashboard" ||
+        (pathname.startsWith(`${inicioHref}`) && !pathname.includes("/coordenacao")) ||
+        (pathname.startsWith("/dashboard/tcc/") && perfil !== "ADMIN" && !emRotaBanca),
     },
-    ...(perfil === PerfilEnum.ALUNO
-      ? [
-          {
-            rotulo: "Entregas",
-            href: "/dashboard/aluno/entregas",
-            icone: Compass,
-            ativo: pathname === "/dashboard/aluno/entregas",
-          },
-        ]
-      : []),
     ...(perfil === PerfilEnum.ADMIN
       ? [
           {
