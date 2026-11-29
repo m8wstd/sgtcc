@@ -10,10 +10,9 @@ export function montarSalaReal(
     materiais?: SalaEtapaTcc["materiaisFixados"];
     instrucoesCustomizadas?: string | null;
     dataEntregaCustomizada?: string | null;
-    statusCustomizado?: string | null;
   } | null
 ): SalaEtapaTcc {
-  const statusBase = dadosSalaFirestore?.statusCustomizado ?? item.statusEfetivo;
+  const statusBase = item.statusEfetivo as string;
   const statusKanban: SalaEtapaTcc["statusKanban"] =
     statusBase === "CONCLUIDA" ? "Concluído" :
     statusBase === "PRONTA_PARA_REVISAO" ? "Para correção" :

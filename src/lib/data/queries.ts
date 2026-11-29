@@ -245,15 +245,6 @@ export async function getPainelTcc(sessao: AuthenticatedSession, tccId: string):
     return tempo(a.dataLimite) - tempo(b.dataLimite);
   });
 
-  // Mapeia customizações da sala de cada marco para este TCC
-  const salasCustomizadas = new Map<string, { statusCustomizado?: string }>();
-  salasSnap.docs.forEach((d) => {
-    if (d.id.startsWith(`${tccId}__`)) {
-      const marcoId = d.id.slice(`${tccId}__`.length);
-      salasCustomizadas.set(marcoId, d.data() as { statusCustomizado?: string });
-    }
-  });
-
   // Filtra marcos pela fase do TCC se o marco tiver 'fase' definida
   const faseTcc = registro.tcc.fase ?? 1;
   const marcos = todosMarcos.filter((m) => !m.fase || m.fase === faseTcc);
@@ -274,9 +265,7 @@ export async function getPainelTcc(sessao: AuthenticatedSession, tccId: string):
 
   const itens: ItemMarco[] = marcos.map((marco) => {
     const entrega = entregas.find((e) => e.marco_id === marco.id) ?? null;
-    const salaCustom = salasCustomizadas.get(marco.id);
-    const statusCalculado = statusEfetivo(marco, entrega);
-    const statusFinal = (salaCustom?.statusCustomizado as StatusEntrega) ?? statusCalculado;
+    const statusFinal = statusEfetivo(marco, entrega);
 
     return {
       marco,
