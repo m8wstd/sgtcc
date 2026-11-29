@@ -13,11 +13,8 @@ interface FloatingHubProps {
 
 export function FloatingHub({ perfil }: FloatingHubProps) {
   const pathname = usePathname();
-  const emModoAvaliador =
-    perfil === PerfilEnum.AVALIADOR ||
-    pathname.startsWith("/dashboard/avaliador") ||
-    pathname.endsWith("/banca");
-  const inicioHref = emModoAvaliador ? "/dashboard/avaliador" : homeDoPerfil(perfil);
+  const emRotaBanca = pathname.startsWith("/dashboard/avaliador") || pathname.endsWith("/banca");
+  const inicioHref = homeDoPerfil(perfil);
 
   // No momento, conforme especificado: só temos a aba 'Início' (renomeada de 'Dashboard')
   // Com visual preparado e expansível para futuras abas
@@ -26,7 +23,7 @@ export function FloatingHub({ perfil }: FloatingHubProps) {
       rotulo:
         perfil === PerfilEnum.ALUNO
           ? "Aluno"
-          : emModoAvaliador
+          : perfil === PerfilEnum.AVALIADOR
           ? "Avaliador"
           : perfil === PerfilEnum.ORIENTADOR
           ? "Orientações"
@@ -50,8 +47,9 @@ export function FloatingHub({ perfil }: FloatingHubProps) {
         (pathname === inicioHref ||
           pathname === "/dashboard" ||
           (pathname.startsWith(`${inicioHref}`) && !pathname.includes("/coordenacao")) ||
-          (pathname.startsWith("/dashboard/tcc/") && perfil !== "ADMIN")) &&
-        pathname !== "/dashboard/aluno/entregas",
+          (pathname.startsWith("/dashboard/tcc/") && perfil !== "ADMIN" && !emRotaBanca)) &&
+        pathname !== "/dashboard/aluno/entregas" &&
+        !(perfil !== PerfilEnum.AVALIADOR && emRotaBanca),
     },
     ...(perfil === PerfilEnum.ALUNO
       ? [
@@ -83,13 +81,13 @@ export function FloatingHub({ perfil }: FloatingHubProps) {
           },
         ]
       : []),
-    ...(perfil === PerfilEnum.ORIENTADOR || perfil === PerfilEnum.AVALIADOR || perfil === PerfilEnum.COORDENACAO || perfil === PerfilEnum.ADMIN
+    ...(perfil === PerfilEnum.ORIENTADOR || perfil === PerfilEnum.COORDENACAO || perfil === PerfilEnum.ADMIN
       ? [
           {
             rotulo: "Banca",
             href: "/dashboard/avaliador",
             icone: Award,
-            ativo: pathname.startsWith("/dashboard/avaliador"),
+            ativo: emRotaBanca,
           },
         ]
       : []),
