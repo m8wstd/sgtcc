@@ -40,13 +40,33 @@ export function montarSalaReal(
     descricaoInstrucoes,
     postagensProfessor: dadosSalaFirestore?.postagens ?? [],
     materiaisFixados: dadosSalaFirestore?.materiais ?? [],
-    historicoEnvios: item.versoes.map((v, idx) => ({
-      id: v.id,
-      versao: v.numeroVersao,
-      arquivoNome: nomeExibicaoDoArquivo(v.arquivoUrl),
-      data: new Date(String(v.dataUpload)).toLocaleString("pt-BR"),
-      status: statusKanban,
-      notaOuParecer: (dadosSalaFirestore as any)?.parecerMaisRecente ?? (idx === 0 && item.feedbacks[0]?.comentario ? item.feedbacks[0].comentario : undefined),
-    })),
+    historicoEnvios: (() => {
+      const versoesOrdenadas = [...item.versoes].sort(
+        (a, b) => new Date(String(a.dataUpload)).getTime() - new Date(String(b.dataUpload)).getTime(),
+      );
+      const parecerPorVersao = new Map<string, string>();
+      for (const fb of item.feedbacks) {
+        if (!fb.comentario) continue;
+        const fbMs = new Date(String(fb.data)).getTime();
+        let alvo = versoesOrdenadas[0];
+        for (const v of versoesOrdenadas) {
+          if (new Date(String(v.dataUpload)).getTime() <= fbMs) {
+            alvo = v;
+          }
+        }
+        if (alvo && !parecerPorVersao.has(alvo.id)) {
+          parecerPorVersao.set(alvo.id, fb.comentario);
+        }
+      }
+
+      return item.versoes.map((v) => ({
+        id: v.id,
+        versao: v.numeroVersao,
+        arquivoNome: nomeExibicaoDoArquivo(v.arquivoUrl),
+        data: new Date(String(v.dataUpload)).toLocaleString("pt-BR"),
+        status: statusKanban,
+        notaOuParecer: parecerPorVersao.get(v.id),
+      }));
+    })(),
   };
 }
